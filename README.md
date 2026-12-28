@@ -1,8 +1,36 @@
 # GitHub Career Agent
 
-Chat about public GitHub profiles, repositories, languages, and READMEs. The Streamlit chat UI connects to a FastAPI backend that uses Groq and saves conversations in SQLite.
+A **LangChain agent** that helps developers choose which GitHub projects to showcase and improve how they present their work. It calls three async GitHub tools to check public profiles, repository metadata, languages, and READMEs before making recommendations.
 
-**[Open the live chat on Railway](https://app-8331ebf25cffa681.up.railway.app/)**
+**[Try the live app](https://app-8331ebf25cffa681.up.railway.app/)** ? [Agent code](app/agent.py) ? [GitHub tools](app/tools) ? [Tests and evaluations](tests)
+
+**Try a two-turn review** with your own GitHub username.
+
+> Which two repositories from my GitHub profile @octocat would you highlight for a backend role? Explain what evidence you used.
+>
+> Look at the first project's README. What should I add so a recruiter can understand it faster?
+
+## How the agent works
+
+The first question needs a broad comparison. The follow-up needs evidence from one repository. The model chooses which tools to call at each step, using the conversation to resolve references like ?the first project.?
+
+| LangChain tool | What it retrieves | Implementation |
+| --- | --- | --- |
+| `fetch_github_profile` | Public bio, profile README, and account statistics | [Profile tool](app/tools/github_profile_tool.py) |
+| `fetch_all_github_repos` | Public repository names, descriptions, and primary languages across GitHub API pages | [Repository tools](app/tools/github_repo_tool.py) |
+| `get_repo_details` | Repository metadata, language breakdown, and README. The last two requests run concurrently with `asyncio.gather`. | [Repository details](app/tools/github_repo_tool.py) |
+
+A language breakdown can show which languages a project uses. It cannot establish code quality or test coverage. The [system prompt](app/agent.py) asks the agent to separate verified observations from suggestions and flag missing evidence.
+
+## Engineering decisions
+
+- **Conversation memory.** LangGraph checkpoints resume each thread in SQLite. Summarization limits the context sent to the model. A [separate transcript](app/core/messages.py) keeps the original messages available to the UI.
+- **Failure handling.** LangChain middleware retries eligible model failures with configured fallback models. [GitHub helpers](app/tools/github_helpers.py) let a repository review continue when a README is unavailable.
+- **API and UI.** [FastAPI](app/api/routes.py) uses signed sessions, input validation, and per-IP rate limits. [Streamlit](frontend.py) sends the session cookie with each request so the browser can reload history.
+
+## What the tests check
+
+[Offline API tests](tests/test_api.py) simulate model timeouts, rate limits, and database failures. [Tool tests](tests/test_tool.py) use sample GitHub responses. The optional [live Groq evaluation](tests/test_name_recall.py) checks whether the agent recalls a name without inventing a surname, declines unrelated prompts, and answers a GitHub question.
 
 [![GitHub Career Agent answering a question about profile and repository reviews](docs/chat-demo.png)](https://app-8331ebf25cffa681.up.railway.app/)
 
