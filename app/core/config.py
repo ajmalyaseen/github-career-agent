@@ -11,7 +11,7 @@ class Settings(BaseSettings):
 
     frontend_origins: list[str] = ["http://localhost:8501", "http://127.0.0.1:8501"]
     session_secret: SecretStr = Field(min_length=32)
-    session_https_only: bool = False
+    session_https_only: bool = True
     chat_requests_per_minute: PositiveInt = 10
     checkpoint_db: str = "agent_checkpoints.sqlite3"
     app_title: str = "GitHub Career Agent"
