@@ -2,6 +2,10 @@
 
 Chat about public GitHub profiles, repositories, languages, and READMEs. The Streamlit chat UI connects to a FastAPI backend that uses Groq and saves conversations in SQLite.
 
+**[Open the live chat on Railway](https://app-8331ebf25cffa681.up.railway.app/)**
+
+[![GitHub Career Agent answering a question about profile and repository reviews](docs/chat-demo.png)](https://app-8331ebf25cffa681.up.railway.app/)
+
 ## 1. Configure the app
 
 Run the commands below in PowerShell from the project root. Both Docker and local development use the same `.env` file.
@@ -82,6 +86,17 @@ Invoke-RestMethod http://localhost:8000/chat_history -WebSession $chat
 ```
 
 ## Settings and troubleshooting
+
+### Single-service hosting
+
+Build the Dockerfile and run its default command on port 8000. Set
+`SERVE_FRONTEND=true`, `SESSION_HTTPS_ONLY=true`, `SESSION_SECRET`, and
+`GROQ_API_KEY` in the host's environment. Keep secrets out of Git.
+Use one instance with HTTPS and WebSocket support. Mount writable persistent
+storage at `/data` to retain SQLite history. The UI opens at `/`, and the
+health check is `/health`. Leave `SERVE_FRONTEND` unset for local Compose.
+
+### Troubleshooting
 
 - If chat history disappears, use the same browser and hostname throughout. Switching between `localhost` and `127.0.0.1` changes which cookies the browser sends.
 - Local runs use `agent_checkpoints.sqlite3`. Docker uses a separate database at `/data/agent_checkpoints.sqlite3` inside the API container.
