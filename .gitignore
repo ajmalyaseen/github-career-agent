@@ -1,5 +1,11 @@
 .venv/
+.vscode/
 .uv-cache/
 .env
 __pycache__/
 .pytest_cache/
+
+agent_checkpoints.sqlite3*
+
+.ruff_cache/
+pytest-of-*/

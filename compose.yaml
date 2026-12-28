@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    image: github-career-agent:local
+    env_file: .env
+    environment:
+      CHECKPOINT_DB: /data/agent_checkpoints.sqlite3
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - chat-data:/data
+    healthcheck:
+      test: python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    image: github-career-agent:local
+    pull_policy: never
+    command: streamlit run frontend.py --server.address=0.0.0.0
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  chat-data:
